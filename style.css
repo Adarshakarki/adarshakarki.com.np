@@ -108,7 +108,7 @@ body {
 .menu-right span {
   padding: 2px 6px;
   border-radius: 4px;
-  cursor: url('assets/icons/cursors/pointer.png'), pointer;
+  cursor:url('assets/icons/cursors/pointer.png') 6 0, pointer;
   transition: background 0.15s ease;
 }
 
@@ -150,7 +150,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  cursor: url('assets/icons/cursors/pointer.png'), pointer;
+  cursor:url('assets/icons/cursors/pointer.png') 6 0, pointer;
 }
 
 .dock-item img {
@@ -223,15 +223,16 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: windowOpen 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transition: box-shadow 0.2s ease, opacity 0.3s ease;
+  animation: windowOpen 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transition: box-shadow 0.2s ease, opacity 0.3s ease, transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Apps with sidebar layouts — fill height */
 .app-window[data-app="photos"],
 .app-window[data-app="notes"],
 .app-window[data-app="finder"],
-.app-window[data-app="settings"] {
+.app-window[data-app="settings"],
+.app-window[data-app="folder"] {
   height: calc(100vh - 134px);
   width: 680px;
 }
@@ -286,17 +287,17 @@ body {
 
 .app-window.minimized {
   opacity: 0;
-  transform: scale(0.5) translateY(80px);
+  transform: translate(var(--tx, 0px), var(--ty, 80px)) scale(0.1);
   pointer-events: none;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .app-window.maximized {
-  top: 4px !important;
-  left: 4px !important;
-  width: calc(100vw - 8px) !important;
-  max-width: calc(100vw - 8px) !important;
-  height: calc(100vh - 110px) !important;
+  top: 8px !important;
+  left: 8px !important;
+  width: calc(100% - 16px) !important;
+  max-width: none !important;
+  height: calc(100% - 104px) !important;
+  max-height: none !important;
   border-radius: 14px;
   transition: var(--transition-smooth);
 }
@@ -358,8 +359,11 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  display: inline-block;
-  cursor: url('assets/icons/cursors/pointer.png'), pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: url('assets/icons/cursors/pointer.png') 6 0, pointer;
   transition: filter 0.15s ease;
 }
 
@@ -367,6 +371,24 @@ body {
 .app-window .btn.close { background: #ff5f56; }
 .app-window .btn.min   { background: #ffbd2e; }
 .app-window .btn.max   { background: #27c93f; }
+
+/* bigger invisible hit area */
+.app-window .btn::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+/* mac-style glyphs on hover */
+.app-window .controls:hover .btn::before {
+  font-size: 8px;
+  line-height: 1;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.55);
+}
+.app-window .controls:hover .close::before { content: '✕'; }
+.app-window .controls:hover .min::before   { content: '−'; }
+.app-window .controls:hover .max::before   { content: '+'; }
 
 .app-window .title {
   margin-left: 12px;
@@ -434,6 +456,24 @@ body {
   color: #ffffff !important;
 }
 
+.app-window[data-app="preview"] {
+  width: 760px;
+  height: calc(100vh - 134px);
+  min-width: unset;
+}
+
+.app-window[data-app="preview"] .content {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pdf-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
 /* Generic text color for simple apps */
 .app-window .content p,
 .app-window .content span,
@@ -445,7 +485,7 @@ body {
 }
 
 .app-window .content a {
-  cursor: url('assets/icons/cursors/pointer.png'), pointer;
+  cursor: url('assets/icons/cursors/pointer.png') 6 0, pointer;
   color: #0071e3;
 }
 
@@ -471,6 +511,12 @@ body {
   animation: clickAnim 0.45s ease-out forwards;
   z-index: 99999;
 }
+
+.app-window:not(.focused) .btn { background: #c9c9c9; }
+.app-window:not(.focused) .controls:hover .close { background: #ff5f56; }
+.app-window:not(.focused) .controls:hover .min   { background: #ffbd2e; }
+.app-window:not(.focused) .controls:hover .max   { background: #27c93f; }
+.app-window:not(.focused) .title { opacity: 0.5; }
 
 @keyframes clickAnim {
   0%   { transform: translate(-50%, -50%) scale(0);   opacity: 1; }

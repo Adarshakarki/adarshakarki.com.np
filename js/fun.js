@@ -19,15 +19,113 @@ document.querySelectorAll('.dock-item').forEach(item => {
 });
 
 
-// Spotlight
-const spotlight    = document.getElementById('spotlight');
-const spotInput    = document.getElementById('spotlight-input');
-const spotResults  = document.getElementById('spotlight-results');
+// Desktop icons: click selects, double-click opens
+document.querySelectorAll('.desktop-icon').forEach(icon => {
+  icon.addEventListener('click', e => {
+    e.stopPropagation();
+    document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+    icon.classList.add('selected');
+  });
+  icon.addEventListener('dblclick', () =>
+    openPdfWindow(icon.dataset.url, icon.querySelector('span').textContent)
+  );
+});
 
-const apps = [
-  'finder', 'folder', 'launchpad', 'terminal',
-  'photos', 'settings', 'trash', 'notes', 'calculator'
-];
+document.addEventListener('click', () => {
+  document.querySelectorAll('.desktop-icon.selected').forEach(i => i.classList.remove('selected'));
+});
+
+
+// Spotlight
+const spotlight   = document.getElementById('spotlight');
+const spotInput   = document.getElementById('spotlight-input');
+const spotResults = document.getElementById('spotlight-results');
+
+// Search index: every item is { name, kind, icon, run }
+const index = [];
+
+// Apps (from the dock)
+document.querySelectorAll('.dock-item').forEach(i => {
+  const { app, name } = i.dataset;
+  index.push({
+    name, kind: 'Application', icon: i.querySelector('img').src,
+    run: () => openAppWindow(`apps/${app}/${app}.html`, name)
+  });
+});
+
+// Desktop files (Resume.pdf)
+document.querySelectorAll('.desktop-icon').forEach(i => {
+  const name = i.querySelector('span').textContent;
+  index.push({
+    name, kind: 'Document', icon: i.querySelector('img').src,
+    run: () => openPdfWindow(i.dataset.url, name)
+  });
+});
+
+// Read items out of another app's HTML, so new entries show up automatically
+function indexFromHtml(url, selector, make) {
+  fetch(url)
+    .then(r => r.text())
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll(selector).forEach(el => index.push(make(el)));
+    })
+    .catch(() => {});
+}
+
+const firstUrl = el => el.getAttribute('onclick').match(/'([^']+)'/)[1];
+
+// Project folders (Folder app)
+indexFromHtml('apps/folder/folder.html', '.project-folder', f => ({
+  name: f.querySelector('.folder-name').textContent,
+  kind: 'Project',
+  icon: 'assets/icons/window-icons/folder.png',
+  run:  () => openRepo(firstUrl(f))
+}));
+
+// Launchpad apps
+indexFromHtml('apps/launchpad/launchpad.html', '.launchpad-item', a => ({
+  name: a.querySelector('span').textContent,
+  kind: 'Launchpad',
+  icon: 'assets/icons/window-icons/launchpad.png',
+  run:  () => openRepo(firstUrl(a))
+}));
+
+// Songs (file list read from music.js, so adding a song there is enough)
+function playSong(i) {
+  openAppWindow('apps/music/music.html', 'Music');
+  let tries = 0;
+  const wait = setInterval(() => {
+    const mp = window._musicPlayer;
+    if (mp && mp.ready) { clearInterval(wait); mp.load(i); mp.play(); }
+    else if (++tries > 50) clearInterval(wait);
+  }, 200);
+}
+
+fetch('apps/music/music.js')
+  .then(r => r.text())
+  .then(src => {
+    const block = src.match(/SONG_FILES\s*=\s*\[([\s\S]*?)\]/);
+    if (!block) return;
+    [...block[1].matchAll(/'([^']+)'/g)].forEach((m, i) => {
+      index.push({
+        name: m[1].replace(/\.[^.]+$/, ''),
+        kind: 'Song',
+        icon: 'assets/icons/window-icons/music.png',
+        run:  () => playSong(i)
+      });
+    });
+  })
+  .catch(() => {});
+
+let activeIdx = 0;
+
+function setActive(i) {
+  const items = [...spotResults.children];
+  if (!items.length) return;
+  activeIdx = (i + items.length) % items.length;
+  items.forEach((el, n) => el.classList.toggle('active', n === activeIdx));
+}
 
 function openSpotlight() {
   spotlight.classList.add('open');
@@ -45,24 +143,22 @@ spotInput.addEventListener('input', () => {
   spotResults.innerHTML = '';
   if (!q) return;
 
-  apps.filter(a => a.includes(q)).forEach(app => {
+  index.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8).forEach((it, n) => {
     const el = document.createElement('div');
     el.className = 'spot-result';
-    el.textContent = app.charAt(0).toUpperCase() + app.slice(1);
-    el.addEventListener('click', () => {
-      openAppWindow(`apps/${app}/${app}.html`, el.textContent);
-      closeSpotlight();
-    });
+    el.innerHTML = `<img src="${it.icon}" alt=""><span>${it.name}</span><span class="spot-kind">${it.kind}</span>`;
+    el.addEventListener('mouseenter', () => setActive(n));
+    el.addEventListener('click', () => { it.run(); closeSpotlight(); });
     spotResults.appendChild(el);
   });
+  setActive(0);
 });
 
 spotInput.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeSpotlight();
-  if (e.key === 'Enter') {
-    const first = spotResults.querySelector('.spot-result');
-    if (first) first.click();
-  }
+  if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1); }
+  if (e.key === 'ArrowUp')   { e.preventDefault(); setActive(activeIdx - 1); }
+  if (e.key === 'Enter')     spotResults.children[activeIdx]?.click();
 });
 
 spotlight.addEventListener('click', e => {

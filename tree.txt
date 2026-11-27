@@ -1,0 +1,100 @@
+portfolio/
+├── index.html
+├── style.css
+├── fun.css
+│
+├── assets/
+│   ├── wallpaper1.jpg
+│   ├── wallpaper2.jpg
+│   ├── wallpaper3.jpg
+│   ├── wallpaper4.jpg
+│   ├── icons/
+│   │   ├── apple.png
+│   │   ├── adarsha.png
+│   │   ├── battery.png
+│   │   ├── cursors/
+│   │   │   ├── default.png
+│   │   │   ├── pointer.png
+│   │   │   ├── move.png
+│   │   │   └── text.png
+│   │   └── window-icons/
+│   │       ├── finder.png
+│   │       ├── folder.png
+│   │       ├── launchpad.png
+│   │       ├── terminal.png
+│   │       ├── photos.png
+│   │       ├── settings.png
+│   │       ├── trash.png
+│   │       ├── notes.png
+│   │       └── calculator.png
+│
+├── js/
+│   ├── boot.js
+│   ├── windowManager.js
+│   ├── dock.js
+│   ├── app.js
+│   └── fun.js
+│
+└── apps/
+    ├── finder/
+    │   ├── finder.html
+    │   └── finder.css
+    │
+    ├── folder/
+    │   ├── folder.html
+    │   ├── folder.css
+    │   └── folder.js
+    │
+    ├── launchpad/
+    │   ├── launchpad.html
+    │   ├── launchpad.css
+    │   └── svg/
+    │       ├── grid.svg
+    │       ├── layout-grid.svg
+    │       ├── brick-wall.svg
+    │       ├── bird.svg
+    │       └── worm.svg
+    │
+    ├── terminal/
+    │   ├── terminal.html
+    │   └── terminal.css
+    │
+    ├── photos/
+    │   ├── photos.html
+    │   ├── photos.css
+    │   ├── photos.js
+    │   └── images/
+    │       ├── anime-girl.jpg
+    │       ├── flower-guy.jpg
+    │       ├── glasses-nft.png
+    │       ├── kaws.jpg
+    │       ├── mortal-kombat.jpg
+    │       ├── offwhite.png
+    │       ├── pink-skull.png
+    │       ├── starwars.jpg
+    │       └── vaporwave.jpg
+    │
+    ├── settings/
+    │   ├── settings.html
+    │   ├── settings.css
+    │   ├── settings.js
+    │   └── icons/
+    │       ├── wifi.svg
+    │       ├── bluetooth.svg
+    │       ├── airplane.svg
+    │       ├── bell.svg
+    │       └── moon.svg
+    │
+    ├── trash/
+    │   ├── trash.html
+    │   └── trash.css
+    │
+    ├── notes/
+    │   ├── notes.html
+    │   ├── notes.css
+    │   └── notes.js
+    │
+    └── calculator/
+        ├── calculator.html
+        ├── calculator.css
+        └── calculator.js
