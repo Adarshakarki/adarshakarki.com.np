@@ -19,7 +19,15 @@ dock.addEventListener('mouseleave', () => {
 dockItems.forEach(item => {
   item.addEventListener('click', () => {
     const { app, name } = item.dataset;
-    if (app) openAppWindow(`apps/${app}/${app}.html`, name);
+    if (!app) return;
+
+    // Launch bounce — only when the app isn't already running
+    if (!item.classList.contains('running') && !item.classList.contains('launching')) {
+      item.classList.add('launching');
+      setTimeout(() => item.classList.remove('launching'), 1200);
+    }
+
+    openAppWindow(`apps/${app}/${app}.html`, name);
   });
 });
 

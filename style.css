@@ -71,6 +71,7 @@ body {
   position: fixed;
   inset: 28px 0 0 0;
   pointer-events: none;
+  z-index: 2;
 }
 
 #desktop .app-window {
@@ -151,6 +152,13 @@ body {
   align-items: center;
   gap: 3px;
   cursor:url('assets/icons/cursors/pointer.png') 6 0, pointer;
+}
+
+.dock-item.launching { animation: dockBounce 0.6s ease 2; }
+@keyframes dockBounce {
+  0%, 100% { transform: translateY(0); }
+  40%      { transform: translateY(-18px); }
+  70%      { transform: translateY(-6px); }
 }
 
 .dock-item img {
@@ -371,6 +379,11 @@ body {
 .app-window .btn.close { background: #ff5f56; }
 .app-window .btn.min   { background: #ffbd2e; }
 .app-window .btn.max   { background: #27c93f; }
+.app-window:not(.focused) .controls .btn { background: #c9c9c9; }
+.app-window:not(.focused) .controls:hover .close { background: #ff5f56; }
+.app-window:not(.focused) .controls:hover .min   { background: #ffbd2e; }
+.app-window:not(.focused) .controls:hover .max   { background: #27c93f; }
+.app-window:not(.focused) .title { opacity: 0.5; }
 
 /* bigger invisible hit area */
 .app-window .btn::after {
@@ -466,6 +479,9 @@ body {
   padding: 0;
   overflow: hidden;
 }
+
+.app-window.closing { animation: windowClose 0.2s ease forwards; pointer-events: none; }
+@keyframes windowClose { to { opacity: 0; transform: scale(0.92); } }
 
 .pdf-view {
   display: block;

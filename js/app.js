@@ -32,7 +32,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const focused = document.querySelector('.app-window.focused');
-  if (focused) focused.remove();
+  if (focused) closeWindow(focused);
 });
 
 // Open external link

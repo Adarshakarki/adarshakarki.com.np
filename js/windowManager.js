@@ -55,16 +55,22 @@ function focusWindow(win) {
   document.querySelectorAll('.app-window').forEach(w => w.classList.remove('focused'));
   win.classList.add('focused');
   win.style.zIndex = ++zIndex;
-  document.getElementById('app-name').textContent = win.querySelector('.title').textContent;
+  const label = document.getElementById('app-name');
+  if (label) label.textContent = win.querySelector('.title').textContent;
+}
+
+function closeWindow(win) {
+  if (win.classList.contains('closing')) return;
+  win.classList.add('closing');
+  updateIndicator(win.dataset.app, false);
+  const label = document.getElementById('app-name');
+  if (label) label.textContent = 'Finder';
+  setTimeout(() => win.remove(), 200);
 }
 
 function bindControls(win, appFolder) {
   // Close
-  win.querySelector('.btn.close').addEventListener('click', () => {
-    win.remove();
-    updateIndicator(appFolder, false);
-    document.getElementById('app-name').textContent = 'Finder';
-  });
+  win.querySelector('.btn.close').addEventListener('click', () => closeWindow(win));
 
   // Minimize (shrinks toward its dock icon)
   win.querySelector('.btn.min').addEventListener('click', () => {
